@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PictoBlox Pen Art Quest</title>
+<meta name="claude:search" content="A 35-minute classroom ICT lesson about drawing with the Pen extension in PictoBlox. Students follow live animated coding steps, solve shape challenges and design their own pattern. Bright game style.">
+<style>
+:root{--bg:#e4f4ff;--card:#fff;--ink:#182a55;--sun:#ffc832;--blue:#2457e6;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101b3a;--card:#1c2b55;--ink:#f1f6ff;--blue:#6c95ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101b3a;--card:#1c2b55;--ink:#f1f6ff;--blue:#6c95ff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1200px;padding:8px;background:var(--bg);color:var(--ink);font:600 1.15rem/1.35 "Trebuchet MS",system-ui,sans-serif;text-align:center}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:linear-gradient(90deg,#2457e6,#7b3fc4,#c2286b);color:#fff;border-radius:18px;padding:8px 14px}
+h1,h2{margin:.25em}button,input,select{font:inherit;padding:6px 12px;margin:3px;border-radius:12px;border:3px solid var(--blue);background:var(--card);color:var(--ink)}button{cursor:pointer}.go{background:#0f8a4a;border-color:#0f8a4a;color:#fff;animation:pulse 1.6s infinite}@keyframes pulse{50%{scale:1.06}}
+#time{font-size:2rem}nav .on{background:var(--sun);color:#182a55}
+main{background:var(--card);border-radius:22px;padding:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+canvas{background:#fff;border:4px solid var(--blue);border-radius:18px;width:min(100%,52vh,420px);aspect-ratio:1}
+.b{display:block;width:fit-content;min-width:220px;margin:0 auto 2px;padding:7px 14px;border-radius:8px;text-align:left;color:#fff;background:#2457c9;border-bottom:4px solid #0004}.e{background:#8a6200}.p{background:#0b7a5a}.c{background:#a65000}.in{margin-left:auto;translate:18px}
+.bot{font-size:3rem;display:inline-block;animation:bob 2s infinite}@keyframes bob{50%{translate:0 -8px}}label{display:block;margin:5px}
+body{background:linear-gradient(#9fd4ff,var(--bg) 60%,#fff0) var(--bg) fixed;min-height:100vh;padding-bottom:110px}
+header{background:linear-gradient(90deg,#0b3d91,#1673c7,#4b3fb5);box-shadow:0 8px 0 #fff,0 12px 14px #0003}main{margin-top:6px;border:4px solid #bfe6ff;border-top:14px solid #fff;box-shadow:0 8px 24px #0b3d9144;animation:pop .4s}@keyframes pop{from{transform:scale(.96);opacity:.3}}
+.flake{position:fixed;top:-30px;color:#fff;text-shadow:0 0 4px #1673c7;pointer-events:none;z-index:5;animation:snow linear infinite}@keyframes snow{to{transform:translate(60px,110vh) rotate(360deg)}}
+.ground{position:fixed;left:0;right:0;bottom:0;height:54px;background:#f4fbff;border-radius:50% 50% 0 0/40px 40px 0 0;pointer-events:none;z-index:-1}
+.camp{position:fixed;bottom:8px;left:10px;display:flex;align-items:flex-end;gap:4px;font-size:2.4rem;pointer-events:none;z-index:4}.scene{position:fixed;bottom:8px;right:12px;font-size:2.6rem;pointer-events:none;z-index:-1}
+.fire{position:relative;width:86px;height:96px;border-radius:50%;background:radial-gradient(#ffb022cc,#ff7a0044 45%,transparent 70%);animation:glow 1.1s infinite alternate}.fire b,.fire i{position:absolute;bottom:16px;left:22px;font-size:3rem;font-style:normal;transform-origin:bottom;animation:flame .45s infinite alternate}.fire i{left:4px;font-size:2rem;animation-delay:.2s}.fire s{position:absolute;bottom:0;left:6px;text-decoration:none;font-size:2rem}@keyframes flame{to{transform:scale(1.15,.9) rotate(6deg)}}@keyframes glow{to{scale:1.15}}
+@media(max-width:800px){.camp{font-size:1.4rem;zoom:.6}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.flake{display:none}}
+</style></head><body>
+<header><div id="clock"></div><div><h2>❄️ Snowy Pen Art Quest ⛄</h2>Drawing with PictoBlox</div><div>⏳ <span id="time">35:00</span> <button id="go">Start</button><button id="re">Reset</button></div></header>
+<nav id="nav"></nav><main id="m"></main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let name='',tab=0,step=0,run=0,left=2100,end=0;const stars=new Set(),ticks=new Set();
+const tabs=[['🏠 Start',5],['❓ Warm-up',4],['🤖 Live steps',12],['⭐ Challenges',8],['🎨 My design',4],['🏆 Finish',2]];
+const fmt=()=>$('#time').textContent=left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Time’s up!';
+$('#go').onclick=()=>{if(end){end=0;$('#go').textContent='Start'}else if(left){end=Date.now()+left*1000;$('#go').textContent='Pause'}};
+$('#re').onclick=()=>{end=0;left=2100;$('#go').textContent='Start';fmt()};
+setInterval(()=>{if(end){left=Math.max(0,Math.ceil((end-Date.now())/1000));fmt();if(!left)end=0}$('#clock').textContent=new Date().toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})},250);
+const B=(t,c='')=>`<span class="b ${c}">${t}</span>`;
+const flag=B('when 🚩 clicked','e'),clear=B('erase all','p'),down=B('pen down','p'),home=B('go to x: 0 y: 0'),move=B('move 100 steps'),turn=a=>B(`turn ↻ ${a} degrees`);
+const loop=(n,a)=>B(`repeat ${n}`,'c')+B('move 100 steps','in')+B(`turn ↻ ${a} degrees`,'in');
+const msg=t=>{const e=$('#msg');if(e)e.textContent=t};
+const canvas='<div><canvas width="400" height="400" aria-label="Drawing stage"></canvas></div>';
+// draw n sides, turning a degrees, repeated r times around
+function draw(n,a,{color='#2457e6',size=4,len=100,r=1,x=200,y=200,times}={}){const id=++run,c=$('canvas');if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,400,400);g.lineCap='round';
+let d=0,i=0,t=0,px=x,py=y;const total=n*(times||r),shot=document.createElement('canvas');shot.width=shot.height=400;const s=shot.getContext('2d');s.lineCap='round';
+(function f(){if(id!=run||!c.isConnected)return;const nx=px+len*Math.cos(d*Math.PI/180),ny=py+len*Math.sin(d*Math.PI/180);t=Math.min(1,t+(r>1?.34:.04));const cx=px+(nx-px)*t,cy=py+(ny-py)*t;
+s.strokeStyle=color;s.lineWidth=size;g.clearRect(0,0,400,400);g.drawImage(shot,0,0);g.strokeStyle=color;g.lineWidth=size;g.beginPath();g.moveTo(px,py);g.lineTo(cx,cy);g.stroke();g.font='30px serif';g.fillText('🤖',cx-15,cy+10);
+if(t==1){s.beginPath();s.moveTo(px,py);s.lineTo(nx,ny);s.stroke();px=nx;py=ny;t=0;d+=a;if(++i%n==0)d+=360/r;if(i>=total)return}requestAnimationFrame(f)})()}
+function quiz(){const Q=[['Which block makes the sprite start drawing?',[down,B('pen up','p')],0],['Which block cleans the stage?',[B('stamp','p'),clear],1],['A square has 4 sides. Which number goes in repeat?',[B('repeat 3','c'),B('repeat 4','c')],1]];let i=0;
+const show=()=>{const[q,a,k]=Q[i];$('#m').innerHTML=`<h1>${q}</h1>${a.map(x=>`<button class="ans">${x}</button>`).join('')}<h2 id="msg"></h2>`;$$('.ans').forEach((b,j)=>b.onclick=()=>{if(j!=k)return msg('Try again! You can do it! 💪');if(++i<3)show();else done(1,'Amazing! You know your pen blocks.')})};show()}
+function party(){for(let j=0;j<30;j++){const f=document.createElement('div');f.className='flake';f.textContent=['⭐','🎉','❄️','⛄','✨'][j%5];f.style.cssText=`left:${Math.random()*95}%;font-size:2rem;animation:snow 2.5s ${Math.random()}s ease-in forwards`;document.body.append(f);setTimeout(()=>f.remove(),3800)}}
+function done(i,t){party();stars.add(i);msg('⭐ '+t);nav();if(!$('#nx')){$('#m').insertAdjacentHTML('beforeend','<button id="nx" class="go">Next activity ▶</button>');$('#nx').onclick=()=>open(i+1)}}
+const S=[['Open PictoBlox, choose Block coding and start a new project.',''],['Click Add Extension (bottom left) and choose Pen.',''],['Start your code. Clear the stage.',flag+clear],['Go to the centre and put the pen down.',flag+clear+home+down,[1,0,{len:0}]],['Move 100 steps. Watch the line!',flag+clear+home+down+move,[1,0]],['Turn 90 degrees and move again.',flag+clear+home+down+move+turn(90)+move,[2,90]],['Use repeat 4 to draw a square.',flag+clear+home+down+loop(4,90),[4,90]],['Add colour and a thicker pen, before the repeat.',flag+clear+home+down+B('set pen color to 🩷','p')+B('set pen size to 10','p')+loop(4,90),[4,90,{color:'#e8417a',size:10}]]];
+function live(){const[t,code,d]=S[step];$('#m').innerHTML=`<h2>Step ${step+1} of 8: ${t}</h2><div class="two"><div>${code||'<div class="bot">💻</div>'}</div>${canvas}</div>${d?'<button id="rp">▶ Run again</button>':''}<button id="bk">◀ Back</button><button id="ok" class="go">I did it ✔</button><h2 id="msg"></h2>`;
+const play=()=>d?draw(...d):0;play();if(d)$('#rp').onclick=play;$('#bk').onclick=()=>{if(step){step--;live()}};$('#ok').onclick=()=>{if(step<7){step++;live()}else done(2,'You drew with code!')}}
+function challenge(){const C=[['triangle',3,120],['hexagon',6,60],['star',5,144]];let i=0;
+const show=()=>{const[w,n,a]=C[i],opt=l=>'<option value="">?</option>'+l.map(v=>`<option>${v}</option>`).join('');$('#m').innerHTML=`<h2>Challenge ${i+1}: draw a ${w}</h2><div class="two"><div>${flag+clear+down}${B(`repeat <select id="n" aria-label="repeat">${opt([3,4,5,6])}</select>`,'c')}${B('move 100 steps','in')}${B(`turn ↻ <select id="a" aria-label="degrees">${opt([60,90,120,144])}</select> degrees`,'in')}<button id="try" class="go">▶ Run</button></div>${canvas}</div><h2 id="msg"></h2>`;
+$('#try').onclick=()=>{const N=+$('#n').value,A=+$('#a').value;if(!N||!A)return msg('Choose both numbers first.');draw(N,A);if(N!=n||A!=a)return msg('Look at your shape. Change a number and try again!');msg(`Great job! That is a ${w}.`);$('#try').disabled=true;setTimeout(()=>{if(tab!=3)return;if(++i<3)show();else flake()},3000)}};show()}
+function flake(){const opt=l=>'<option value="">?</option>'+l.map(v=>`<option>${v}</option>`).join('');$('#m').innerHTML=`<h2>❄️ Challenge 4: draw a simple snowflake with 6 arms</h2><div class="two"><div>${flag+clear+down}${B(`repeat <select id="n" aria-label="repeat">${opt([4,6,8])}</select>`,'c')}${B('move 100 steps','in')}${B('move -100 steps','in')}${B(`turn ↻ <select id="a" aria-label="degrees">${opt([45,60,90])}</select> degrees`,'in')}<p>Hint: a full turn is 360 degrees, shared between 6 arms.</p><button id="try" class="go">▶ Run</button></div>${canvas}</div><h2 id="msg"></h2>`;
+$('#try').onclick=()=>{const N=+$('#n').value,A=+$('#a').value;if(!N||!A)return msg('Choose both numbers first.');draw(2,180,{color:'#1ba7e8',size:8,len:120,r:360/A,times:N});if(N!=6||A!=60)return msg('Count the arms. Change a number and try again!');$('#try').disabled=true;done(3,'You made a snowflake! ❄️')}}
+function design(){$('#m').innerHTML=`<h2>Design your own pattern, then build it in PictoBlox</h2><div class="two"><div><label>Shape <select id="s"><option value="3">Triangle</option><option value="4" selected>Square</option><option value="6">Hexagon</option></select></label><label>Turns around <select id="r"><option>6</option><option selected>8</option><option>12</option></select></label><label>Colour <input id="col" type="color" value="#7b3fc4"></label><label>Pen size <input id="z" type="range" min="1" max="10" value="3"></label><button id="mk" class="go">▶ Draw my pattern</button><div id="code"></div></div>${canvas}</div><h2 id="msg"></h2>`;
+$('#mk').onclick=()=>{const n=+$('#s').value,r=+$('#r').value;draw(n,360/n,{color:$('#col').value,size:+$('#z').value,len:80,r,x:200,y:200});$('#code').innerHTML=B(`repeat ${r}`,'c')+B(`repeat ${n}`,'c in')+B('move 80 steps','in')+B(`turn ↻ ${360/n} degrees`,'in')+B(`turn ↻ ${360/r} degrees`,'in');done(4,`Beautiful work, ${name||'Coder'}!`)}}
+function finish(){$('#m').innerHTML=`<div class="bot">🏆</div><h1 id="who"></h2><h2>Tick what you can do</h2>${['I added the Pen extension','I used pen down and erase all','I drew shapes with repeat','I made my own pattern','I said thank you to someone who helped me'].map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')}<h2 id="msg"></h2><button id="np">Next player</button>`;
+$('#who').textContent=`Well done, ${name||'Coder'}! ${'⭐'.repeat(stars.size)}`;$('#m').onchange=()=>{if(tab==5&&$$('input[type=checkbox]').every(x=>x.checked))msg('You are a Pen Artist! 🎉')};$('#np').onclick=()=>{name='';step=0;stars.clear();ticks.clear();open(0)}}
+function start(){const got=[1,2,3,4].filter(i=>stars.has(i)).length,card=(h,b)=>`<div style="border:3px solid #7cc8f5;border-radius:16px;padding:8px;text-align:left"><h2>${h}</h2>${b}</div>`,list=l=>`<ul style="margin:0">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+$('#m').innerHTML=`<h1>🤖 Hello, Coders! Can you make code draw?</h1>
+<div class="two">${card('🎯 Learning objectives:',list(['Add the Pen extension in PictoBlox','Draw lines and shapes with code','Use repeat to make patterns','Test and fix my code']))}${card('✅ Success criteria:',['Use pen down, pen up and erase all','Draw a square using repeat','Draw a simple snowflake','Make my own pattern and explain it'].map((x,i)=>`<label><input type="checkbox" class="sc" data-i="${i}"> ${x}</label>`).join(''))}${card('💖 Quote of the month: Appreciation','<p>“Appreciation means noticing the good things others do and saying THANK YOU!”</p><p>🤝 Thank a friend who helps you today.</p>')}</div>
+<h2>🏅 My score: ${got*25} out of 100</h2><progress value="${got}" max="4" style="width:80%;height:24px" aria-label="Score progress"></progress>
+<p>${[1,2,3,4].map(i=>`${tabs[i][0]} ${stars.has(i)?'⭐':'☆'}`).join(' · ')}</p>
+<input id="nm" maxlength="20" placeholder="Write your name" aria-label="Your name"><button id="st" class="go">Start drawing!</button><h2 id="msg"></h2>`;
+$$('.sc').forEach(c=>{c.checked=ticks.has(c.dataset.i);c.onchange=()=>c.checked?ticks.add(c.dataset.i):ticks.delete(c.dataset.i)});$('#nm').value=name;$('#st').onclick=()=>{name=$('#nm').value.trim();if(!name)return msg('Please write your name first 😊');if(!end&&left==2100)$('#go').click();open(1)}}
+const pages=[start,quiz,live,challenge,design,finish];
+function nav(){$('#nav').innerHTML=tabs.map((t,i)=>`<button class="${i==tab?'on':''}">${t[0]} (${t[1]}′)${stars.has(i)?' ⭐':''}</button>`).join('');$$('#nav button').forEach((b,i)=>b.onclick=()=>open(i))}
+const H=['home','warmup','steps','challenges','design','finish'];
+function open(i){tab=i;run++;nav();pages[i]();if(location.hash!='#'+H[i])location.hash=H[i]}
+addEventListener('hashchange',()=>{const i=H.indexOf(location.hash.slice(1));if(i>=0&&i!=tab)open(i)});
+document.body.insertAdjacentHTML('beforeend','<div aria-hidden="true"><div class="ground"></div><div class="camp">🤖<div class="fire"><i>🔥</i><b>🔥</b><s>🪵🪵</s></div>🐧</div><div class="scene">🌲⛄🌲</div></div>');
+for(let j=0;j<28;j++){const f=document.createElement('div');f.className='flake';f.textContent=j%3?'❄':'•';f.style.cssText=`left:${j*3.6}%;font-size:${.8+j%4*.3}rem;animation-duration:${7+j%5*2}s;animation-delay:${-j*.9}s`;document.body.append(f)}
+open(Math.max(0,H.indexOf(location.hash.slice(1))));
+</script></body></html>
